@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mat, motion och människa: öva inför provet</title>
+<style>
+  :root{
+    --bg:#f1f5e9; --card:#fdfef9; --ink:#232a1e; --muted:#5f6a56; --line:#d7e0c8;
+    --accent:#3d6b1f; --accent-soft:#e3eed3; --on-accent:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#161a13; --card:#20261c; --ink:#e8efe0; --muted:#a5b199; --line:#343d2c;
+      --accent:#9fce6c; --accent-soft:#2b3a20; --on-accent:#16210c; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Georgia,"Times New Roman",serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  header h1{font-size:1.9rem;line-height:1.2;margin:12px 0 6px}
+  header p{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+  button{font:inherit;font-size:.9rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .count{margin-left:auto;align-self:center;color:var(--muted);font-size:.9rem}
+  h2{font-size:1.25rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent);color:var(--accent)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";flex:none;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent-soft);color:var(--accent);text-align:center;line-height:1.4em;font-family:system-ui,sans-serif;font-weight:bold}
+  details[open] > summary::before{content:"\2212"}
+  .q{flex:1}
+  .ans{padding:2px 18px 16px 52px;border-top:1px dashed var(--line);padding-top:12px}
+  .ans p{margin:0 0 .6em}
+  .ans ul{margin:.2em 0 .4em;padding-left:1.2em}
+  .ans li{margin:.3em 0}
+  .pg{color:var(--muted);font-size:.85em}
+  .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .terms details{margin:0}
+  .terms summary{padding:12px 14px}
+  .terms .ans{padding:10px 14px 14px}
+  footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+  @media print{ .bar{display:none} details{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p><a href="../" style="color:inherit">&larr; Alla prov</a></p>
+  <h1>Mat, motion och människa: öva inför provet</h1>
+  <p>Klicka på en fråga för att se svaret. Försök svara själv först. Frågorna kommer från checklistan. Sidhänvisningar gäller Helios elevbok, kapitel 2 (s. 32–49), om inget annat står.</p>
+</header>
+
+<div class="bar">
+  <button id="openAll">Visa alla svar</button>
+  <button id="closeAll">Dölj alla svar</button>
+  <button id="shuffle">Blanda frågorna</button>
+  <span class="count" id="count"></span>
+</div>
+
+<div id="content"></div>
+
+<footer>
+  Alla svar kommer från Helios elevbok och lärarens begreppslista. Inget är hämtat från nätet. Sidnummer i parentes visar var svaret finns.
+</footer>
+</div>
+
+<script>
+const P = n => '<span class="pg">(' + n + ')</span>';
+
+const DATA = [
+ {title:"1. Mat", items:[
+  {q:"Vilka näringsämnen kroppen behöver",
+   a:`<p>Kroppen behöver flera olika näringsämnen varje dag för att må bra ${P("s. 36")}:</p>
+     <ul>
+     <li><b>Kolhydrater</b> ger kroppen energi. Det finns mycket i pasta, potatis och ris. Socker är också kolhydrater, men gör dig inte mätt ${P("s. 36")}.</li>
+     <li><b>Fett</b> ger energi som kan lagras. Fett behövs för att bilda nya celler och laga gamla, och för att kroppen ska kunna ta upp vitaminerna A, D, E och K. Det finns fett från växter och fett från djur ${P("s. 36")}.</li>
+     <li><b>Proteiner</b> brukar kallas kroppens byggstenar. De behövs för att växa och till exempel bygga nya muskler. Det finns extra mycket i bönor, linser, nötter, fisk, ägg och kött ${P("s. 36")}.</li>
+     <li><b>Vitaminer och mineraler</b> kan kroppen inte tillverka själv, men de är viktiga för att den ska fungera bra. Det finns mycket vitaminer i frukt och grönsaker. Järn är ett mineral som hjälper blodet att föra syre ut i kroppen. Järn finns i mörkgröna grönsaker, som spenat, och det finns mycket i blodpudding ${P("s. 36")}.</li>
+     </ul>
+     <p>Kroppen behöver också <b>vatten</b>. Blodet består till stor del av vatten, och vattnet för bort ämnen som kroppen inte behöver genom kisset. Vi kan leva flera dagar utan mat, men bara något dygn utan vatten ${P("s. 34")}.</p>`},
+  {q:"Hur en näringsrik måltid kan se ut",
+   a:`<p>Tänk på <b>tallriksmodellen</b>. Dela in maten på tallriken i tre delar ${P("s. 37")}:</p>
+     <ul>
+     <li>En stor del grönsaker och rotfrukter ${P("s. 37")}.</li>
+     <li>En stor del pasta, potatis, ris eller andra kolhydrater ${P("s. 37")}.</li>
+     <li>En lite mindre del protein, som bönor, linser, kött, fisk, kyckling eller ägg ${P("s. 37")}.</li>
+     </ul>
+     <p>Det är viktigt att äta olika saker, så att du får i dig alla näringsämnen. Du behöver äta ungefär 500 gram frukt och grönt per dag ${P("s. 37")}.</p>`}
+ ]},
+ {title:"2. Rörelse och sömn", items:[
+  {q:"Beskriva varför det är viktigt med rörelse och motion",
+   a:`<ul>
+     <li>Musklerna byggs upp och blir starkare. Starka muskler hjälper till att skydda lederna och skelettet ${P("s. 35")}.</li>
+     <li>Musklerna blir uthålligare, så att du orkar längre ${P("s. 35")}.</li>
+     <li>Lungorna tränas. Då kan de ta upp mycket syre och göra sig av med mycket koldioxid ${P("s. 35")}.</li>
+     <li>Hjärtat blir starkare. Om man tränar regelbundet kan man förebygga vissa hjärtsjukdomar ${P("s. 35")}.</li>
+     <li>Skelettet blir starkare, och risken för sjukdomar minskar ${P("s. 35, 47")}.</li>
+     <li>Hjärnan fungerar bättre. Det blir lättare att koncentrera sig och lära sig nya saker ${P("s. 47")}.</li>
+     <li>Hjärnan får mer av hormoner som heter endorfiner. De minskar smärta och gör dig glad ${P("s. 34")}.</li>
+     </ul>
+     <p>Barn och unga bör röra sig så mycket att puls och andning ökar i minst 60 minuter om dagen ${P("s. 35")}.</p>`},
+  {q:"Förklara varför kroppen behöver sömn",
+   a:`<ul>
+     <li>Kroppen vilar och musklerna får tid att reparera sig, alltså laga sig ${P("s. 38")}.</li>
+     <li>Delar av hjärnan jobbar vidare. Information flyttas från korttidsminnet till långtidsminnet. Därför är sömn viktig för att kunna lära sig nya saker ${P("s. 38")}.</li>
+     <li>Den som sover dåligt får ofta svårt att koncentrera sig. Humöret påverkas, och det blir svårare att kontrollera känslorna ${P("s. 38")}.</li>
+     </ul>
+     <p>En tioåring behöver sova ungefär 10 timmar per natt ${P("s. 38")}.</p>
+     <p><b>Tips för att sova bra:</b> rör dig utomhus på dagen, lägg dig ungefär samma tid varje kväll, ha det mörkt, svalt och tyst, titta inte på skärm innan du ska sova och sätt telefonen på tyst om den ligger vid sängen ${P("s. 38")}.</p>`}
+ ]},
+ {title:"3. Smitta", items:[
+  {q:"Ge exempel på hur man kan minska risken att sprida smitta",
+   a:`<ul>
+     <li>Tvätta händerna efter varje toalettbesök och innan du äter ${P("s. 39, 41")}.</li>
+     <li>Hosta och nys i armvecket ${P("s. 41")}.</li>
+     <li>Ha en god hygien, alltså håll dig ren ${P("s. 39, 41")}.</li>
+     <li>Stanna hemma när du har feber, så undviker du att smitta andra ${P("s. 41")}.</li>
+     </ul>
+     <p><b>Så sprids smitta:</b> genom kontakt mellan människor, när vi rör vid ytor där det finns smittämnen och när någon hostar eller nyser ${P("s. 41")}.</p>`}
+ ]},
+ {title:"4. Puberteten och samtycke", items:[
+  {q:"Förklara vad som händer i puberteten",
+   a:`<p>Puberteten är tiden då kroppen förbereder sig på att bli vuxen. Ungefär mellan 8 och 14 år börjar kroppen göra nya hormoner. Puberteten är olika för olika personer, men alla får någon förändring ${P("s. 42")}.</p>
+     <ul>
+     <li>Hår börjar växa på nya ställen, till exempel under armarna och kring könsorganet ${P("s. 42")}.</li>
+     <li>Alla kommer in i målbrottet. Rösten ändras och blir mörkare. Hos vissa märks det mycket, hos andra bara lite ${P("s. 42")}.</li>
+     <li>Tjejkroppar får mens. Blodet är rester som livmodern gör sig av med när ett ägg inte har blivit befruktat ${P("s. 42")}.</li>
+     <li>Mjölkkörtlar börjar växa bakom bröstvårtorna hos tjejkroppar ${P("s. 42")}.</li>
+     <li>Kroppen växer på längden. Ibland kan det göra ont. Det kallas växtvärk ${P("s. 42")}.</li>
+     <li>Humöret kan växla snabbt. Kärlek kan börja kännas på ett nytt sätt ${P("s. 42")}.</li>
+     <li>Det är vanligt att fundera över sin identitet, alltså vem man är ${P("s. 43")}.</li>
+     </ul>`},
+  {q:"Förklara vad samtycke innebär",
+   a:`<p><b>Samtycke är när båda vill samma sak</b> ${P("s. 44")}, till exempel att kramas eller pussas ${P("Begreppslistan s. 3")}.</p>
+     <ul>
+     <li>Du har alltid rätten till din egen kropp. Vill du inte att någon rör vid dig ska du slippa det. Du kan säga stopp eller gå därifrån ${P("s. 44")}.</li>
+     <li>Om du vill krama någon men den personen inte vill, måste du låta bli. Andra ska också fråga dig ${P("s. 44")}.</li>
+     <li>Känner du oro för något, prata med en vuxen du litar på. Du kan också kontakta BRIS, telefon 116 111 ${P("s. 44")}.</li>
+     </ul>`}
+ ]},
+ {title:"5. Hälsa", items:[
+  {q:"Förklara vad som menas med fysisk hälsa",
+   a:`<ul>
+     <li>Fysisk hälsa handlar om hur kroppen mår, till exempel hur du äter, sover och rör på dig ${P("s. 46–47")}.</li>
+     <li><b>Exempel:</b> om du blir förkyld eller bryter ett ben påverkas den fysiska hälsan ${P("s. 46")}.</li>
+     <li>Man kan ha god fysisk hälsa även om en viss kroppsdel behöver hjälp ${P("s. 47")}.</li>
+     </ul>`},
+  {q:"Förklara vad som menas med social hälsa",
+   a:`<ul>
+     <li>Social hälsa är hur man har det med människorna runt omkring sig ${P("s. 46")}.</li>
+     <li>Alla behöver trygga relationer, alltså människor man kan lita på och trivas med. Det kan vara familjen, kompisar, grannar och personer man träffar i olika aktiviteter ${P("s. 47")}.</li>
+     <li><b>Exempel:</b> den sociala hälsan kan påverkas om du flyttar och måste byta skola, hamnar i en ny klass eller behöver hitta din plats i en ny grupp ${P("s. 46")}.</li>
+     </ul>`},
+  {q:"Förklara vad som menas med psykisk hälsa",
+   a:`<ul>
+     <li>Psykisk hälsa handlar om tankar och känslor, alltså hur man känner sig ${P("s. 46, 48")}.</li>
+     <li>Hur man mår inuti syns inte alltid utanpå. När du känner att du kan klara av olika saker, fast de kan vara svåra, är den psykiska hälsan god ${P("s. 48")}.</li>
+     <li><b>Exempel:</b> om du förlorar någon som står dig nära kan den psykiska hälsan påverkas ${P("s. 46")}.</li>
+     <li><b>Psykisk ohälsa</b> kan vara att man ofta är ledsen eller orolig eller har mycket svårt att sova. En del kan man klara av genom att umgås med personer man tycker om, röra på sig, äta och sova bra. Ibland kan man behöva medicin eller annan hjälp av sjukvården ${P("s. 48")}.</li>
+     </ul>`}
+ ]}
+];
+
+// [ord, förklaring ur lärarens begreppslista, sida i listan, sida i boken]
+const TERMS = [
+ ["Motion","Rörelse som får kroppen att arbeta och bli stark.",1,"35"],
+ ["Näringsämnen","Ämnen vi behöver äta för att kunna växa och leva.",1,"36"],
+ ["Protein","Ett näringsämne som behövs för att växa. Finns bland annat i bönor, ägg och fisk.",1,"36"],
+ ["Kolhydrater","Ett näringsämne som ger energi till kroppen. Finns bland annat i potatis, pasta och ris.",1,"36"],
+ ["Fetter","Näringsämnen som ger energi och hjälper kroppen att ta upp vissa vitaminer. Finns bland annat i matolja, nötter och avokado.",1,"36"],
+ ["Vitaminer","Näringsämnen som hjälper kroppen på olika sätt, till exempel att se bättre eller att hålla oss friska. Finns bland annat i frukt och grönsaker.",2,"36"],
+ ["Mineraler","Näringsämnen som kroppen behöver på olika sätt, till exempel för att stärka skelettet. Finns bland annat i ost och blodpudding.",2,"36"],
+ ["Hygien","Att hålla sig ren på olika sätt.",2,"39"],
+ ["Pubertet","En tid i livet när kroppen förändras och förbereder sig på att bli vuxen.",2,"42"],
+ ["Identitet","Det som gör dig till den du är. Till exempel intressen och känslor.",2,"43"],
+ ["Fysisk hälsa","Handlar om hur kroppen mår.",3,"46–47"],
+ ["Psykisk hälsa","Handlar om hur någon tänker eller känner.",3,"46, 48"],
+ ["Social hälsa","Handlar om hur någon har det med människor runt omkring sig.",3,"46–47"],
+ ["Samtycke","Att vilja samma sak som en annan person när det gäller till exempel kramas och pussas.",3,"44"],
+ ["Norm","Det som anses normalt och okej att göra i samhället, fast det kanske bara är det som de flesta gör.",3,"45"]
+];
+
+const content = document.getElementById('content');
+
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+
+function render(shuffled){
+  content.innerHTML = '';
+  DATA.forEach(sec => {
+    const h = el('<h2></h2>'); h.textContent = sec.title; content.appendChild(h);
+    const items = sec.items.slice();
+    if (shuffled) items.sort(() => Math.random() - 0.5);
+    items.forEach(it => {
+      const d = el('<details><summary><span class="q"></span></summary><div class="ans"></div></details>');
+      d.querySelector('.q').textContent = it.q;
+      d.querySelector('.ans').innerHTML = it.a;
+      content.appendChild(d);
+    });
+  });
+  const h = el('<h2></h2>'); h.textContent = '6. Begreppslistan'; content.appendChild(h);
+  const grid = el('<div class="terms"></div>');
+  const terms = TERMS.slice();
+  if (shuffled) terms.sort(() => Math.random() - 0.5);
+  terms.forEach(([t,m,l,p]) => {
+    const d = el('<details><summary><span class="q"></span></summary><div class="ans"></div></details>');
+    d.querySelector('.q').textContent = t;
+    d.querySelector('.ans').innerHTML = '<p></p><span class="pg"></span>';
+    d.querySelector('.ans p').textContent = m;
+    d.querySelector('.pg').textContent = '(Begreppslistan s. ' + l + '; boken s. ' + p + ')';
+    grid.appendChild(d);
+  });
+  content.appendChild(grid);
+  updateCount();
+}
+
+function all(){ return Array.from(document.querySelectorAll('#content details')); }
+function updateCount(){
+  const a = all();
+  document.getElementById('count').textContent = a.filter(d=>d.open).length + ' av ' + a.length + ' öppna';
+}
+document.getElementById('openAll').onclick  = () => { all().forEach(d=>d.open=true);  updateCount(); };
+document.getElementById('closeAll').onclick = () => { all().forEach(d=>d.open=false); updateCount(); };
+document.getElementById('shuffle').onclick  = () => render(true);
+content.addEventListener('toggle', updateCount, true);
+render(false);
+</script>
+</body>
+</html>
