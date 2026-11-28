@@ -4,8 +4,8 @@ plugins {
     id("com.android.application")
 }
 
-// The app shows the web page itself, so the questions only exist in one place.
-val page: File = File(rootDir.parentFile, "mat-motion-och-manniska/index.html")
+// One app per test. Each app shows the web page itself, so the questions only exist in one place.
+val pages = mapOf("matmotion" to "mat-motion-och-manniska", "viking" to "vikingatiden")
 
 android {
     namespace = "com.neckfors.matmotion"
@@ -14,11 +14,22 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.neckfors.matmotion"
         minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+    }
+
+    flavorDimensions += "test"
+    productFlavors {
+        create("matmotion") {
+            dimension = "test"
+            applicationId = "com.neckfors.matmotion"
+        }
+        create("viking") {
+            dimension = "test"
+            applicationId = "com.neckfors.vikingatiden"
+        }
     }
 
     buildTypes {
@@ -50,10 +61,12 @@ abstract class WebAssets @Inject constructor(private val files: FileSystemOperat
     }
 }
 
-val webAssets = tasks.register<WebAssets>("webAssets") {
-    source.set(page)
-}
-
 androidComponents {
-    onVariants { it.sources.assets?.addGeneratedSourceDirectory(webAssets, WebAssets::output) }
+    onVariants { variant ->
+        val flavor = variant.flavorName!!
+        val webAssets = tasks.register<WebAssets>("${variant.name}WebAssets") {
+            source.set(File(rootDir.parentFile, "${pages.getValue(flavor)}/index.html"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(webAssets, WebAssets::output)
+    }
 }
