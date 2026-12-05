@@ -8,6 +8,7 @@ Sidan finns på https://neckfors.github.io/prov/
 
 - [Historia: Vikingatiden](vikingatiden/index.html) (Puls SO, s. 74-97). Även som [Android-app](https://github.com/neckfors/prov/releases/download/viking-v1.0/vikingatiden-1.0.apk).
 - [Biologi: Mat, motion och människa](mat-motion-och-manniska/index.html) (Helios elevbok kap. 2, s. 32-49). Även som [Android-app](https://github.com/neckfors/prov/releases/download/mat-motion-v1.0/mat-och-motion-1.0.apk).
+- [Kemi: Råvaror och hållbar design](ravaror-och-hallbar-design/index.html) (elevboken s. 56-77 och häftet). Även som [Android-app](https://github.com/neckfors/prov/releases/download/ravaror-v1.0/ravaror-1.0.apk).
 
 Apparna kan också laddas ner från startsidan. Öppna APK-filen på telefonen eller plattan och tillåt installationen. Apparna fungerar utan internet.
 

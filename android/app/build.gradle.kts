@@ -5,7 +5,7 @@ plugins {
 }
 
 // One app per test. Each app shows the web page itself, so the questions only exist in one place.
-val pages = mapOf("matmotion" to "mat-motion-och-manniska", "viking" to "vikingatiden")
+val pages = mapOf("matmotion" to "mat-motion-och-manniska", "viking" to "vikingatiden", "ravaror" to "ravaror-och-hallbar-design")
 
 android {
     namespace = "com.neckfors.matmotion"
@@ -25,6 +25,10 @@ android {
         create("matmotion") {
             dimension = "test"
             applicationId = "com.neckfors.matmotion"
+        }
+        create("ravaror") {
+            dimension = "test"
+            applicationId = "com.neckfors.ravaror"
         }
         create("viking") {
             dimension = "test"

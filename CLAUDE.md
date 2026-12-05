@@ -10,6 +10,7 @@ Repot innehåller övningssidor inför prov för en elev i årskurs 4. Varje pro
    - Saknas svaret fortfarande, skriv ett eget svar, men markera tydligt att det **inte kommer från bok eller häfte**. På sidorna används en blå ruta med texten "Från nätet, inte från boken eller häftet:" följt av svaret och en rad "Källor:" med webbplatserna.
    - Skriv aldrig ett eget svar utan markering, och blanda inte in egna svar i text som hänvisar till boken.
    - Om du inte hittar något alls, skriv det och be eleven eller läraren komplettera. Gissa inte.
+   - Egna resonemang och exempel (till exempel "tror du"-frågor) märks med en gul ruta "Eget svar, inte från boken eller häftet:" (`OWN(text)`).
 3. **Bara det boken eller häftet säger.** Svaren ska bygga på de sidor eleven har fått. Ta inte med fakta från minnet som om de stod i boken. Kontrollera årtal, namn och siffror mot sidan.
 4. **Nivå: årskurs 4.** Korta meningar, vanliga ord, inga svåra termer utan förklaring.
 5. **Frågorna ska vara de exakta frågorna från läraren.** Ta frågorna ur provets checklista eller övningsblad och behåll formuleringen så eleven känner igen dem. Slå ihop frågor som finns på flera listor så att varje fråga bara står en gång.

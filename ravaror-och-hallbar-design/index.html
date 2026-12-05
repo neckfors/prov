@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Råvaror och hållbar design: öva inför provet</title>
+<style>
+  :root{
+    --bg:#f4eef6; --card:#fefcff; --ink:#2a222d; --muted:#6b5f70; --line:#e0d3e5;
+    --accent:#74408a; --accent-soft:#ecdff1; --on-accent:#fff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#1a151c; --card:#261f29; --ink:#efe6f2; --muted:#b3a5b8; --line:#40344a;
+      --accent:#cf9fe3; --accent-soft:#3a2944; --on-accent:#22102b; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Georgia,"Times New Roman",serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+  header h1{font-size:1.9rem;line-height:1.2;margin:12px 0 6px}
+  header p{margin:0 0 14px;color:var(--muted);font-size:.95rem}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+  button{font:inherit;font-size:.9rem;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .count{margin-left:auto;align-self:center;color:var(--muted);font-size:.9rem}
+  h2{font-size:1.25rem;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--accent);color:var(--accent)}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+  details[open]{border-color:var(--accent)}
+  summary{cursor:pointer;padding:14px 16px;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+";flex:none;width:1.4em;height:1.4em;border-radius:50%;background:var(--accent-soft);color:var(--accent);text-align:center;line-height:1.4em;font-family:system-ui,sans-serif;font-weight:bold}
+  details[open] > summary::before{content:"\2212"}
+  .q{flex:1}
+  .ans{padding:2px 18px 16px 52px;border-top:1px dashed var(--line);padding-top:12px}
+  .ans p{margin:0 0 .6em}
+  .ans ul{margin:.2em 0 .4em;padding-left:1.2em}
+  .ans li{margin:.3em 0}
+  .pg{color:var(--muted);font-size:.85em}
+  .terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+  .terms details{margin:0}
+  .terms summary{padding:12px 14px}
+  .terms .ans{padding:10px 14px 14px}
+  footer span{padding:1px 6px;margin:0}
+  .web,.own{border-radius:8px;padding:8px 12px;margin:.6em 0;font-size:.95rem}
+  .web{background:#e6eef8;color:#1f4b7a}
+  .own{background:#fdf0d9;color:#6e4600}
+  .web .src{display:block;margin-top:6px;font-size:.85em}
+  .web a{color:inherit}
+  .web ol,.ans ol{margin:.3em 0;padding-left:1.4em}
+  @media (prefers-color-scheme: dark){ .web{background:#1c2a3a;color:#9cc3ea} .own{background:#382b13;color:#eecb85} }
+  footer{margin-top:40px;color:var(--muted);font-size:.85rem}
+  @media print{ .bar{display:none} details{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p><a href="../" style="color:inherit">&larr; Alla prov</a></p>
+  <h1>Råvaror och hållbar design: öva inför provet</h1>
+  <p>Klicka på en fråga för att se svaret. Försök svara själv först. Först kommer checklistan, sedan frågorna i häftet. Sidhänvisningar som (s. 58) gäller elevboken, s. 56–77. Frågor i häftet som redan finns i checklistan är överhoppade.</p>
+</header>
+
+<div class="bar">
+  <button id="openAll">Visa alla svar</button>
+  <button id="closeAll">Dölj alla svar</button>
+  <button id="shuffle">Blanda frågorna</button>
+  <span class="count" id="count"></span>
+</div>
+
+<div id="content"></div>
+
+<footer>
+  Svaren kommer från elevboken om inget annat står. <span class="own">Gula rutor</span> är egna svar och <span class="web">blå rutor</span> kommer från nätet. Inget av dem står i boken eller häftet. Egna svar på ”tror du”-frågor och om dig själv är bara exempel.
+</footer>
+</div>
+
+<script>
+const P = n => '<span class="pg">(' + n + ')</span>';
+const WEB = (t,src) => '<div class="web"><b>Från nätet, inte från boken eller häftet:</b> ' + t + '<span class="src">Källor: ' + src + '</span></div>';
+const OWN = t => '<div class="own"><b>Eget svar, inte från boken eller häftet:</b> ' + t + '</div>';
+const A = (url,name) => '<a href="' + url + '" target="_blank" rel="noopener">' + name + '</a>';
+
+const DATA = [
+ {title:"Checklistan: Kan du …? (häftet s. 31)", items:[
+  {q:"…förklara vad en råvara och ett material är och ge några vanliga exempel.",
+   a:`<ul>
+     <li><b>Råvara</b> är något som kommer från naturen och som används för att tillverka saker ${P("s. 58, 76")}.</li>
+     <li><b>Material</b> är det som något är gjort av ${P("s. 58, 76")}.</li>
+     </ul>
+     <p><b>Vanliga råvaror</b> och vad de används till ${P("s. 58")}:</p>
+     <ul>
+     <li>Sand, grus och sten: betong, asfalt och glas.</li>
+     <li>Trä: byggmaterial, papper och bränsle.</li>
+     <li>Råolja: bränsle, plast och kemikalier.</li>
+     <li>Järnmalm: stål (till byggnader, bilar och verktyg).</li>
+     <li>Majs: stärkelse, bränsle och mat.</li>
+     <li>Silver: elektronik, solceller och smycken.</li>
+     </ul>
+     <p><b>Exempel på material:</b> glas, tyg, stål och plast ${P("s. 58, 76")}.</p>`},
+  {q:"…förklara skillnaden mellan förnybara och icke-förnybara råvaror.",
+   a:`<ul>
+     <li><b>Förnybara råvaror</b> växer tillbaka eller återbildas inom människors livstid. Råvaror från djur och växter är förnybara. Exempel: trä, bomull, ull, lin, majs och sojabönor ${P("s. 60")}.</li>
+     <li><b>Icke-förnybara råvaror</b> tar mycket lång tid att bilda, ofta miljontals år. De kan ta slut om vi använder för mycket. Exempel: olja, kol, naturgas, metaller, mineraler, sand, sten och lera ${P("s. 61")}.</li>
+     </ul>`},
+  {q:"…beskriva kolets kretslopp och hur det påverkar livet på jorden.",
+   a:`<p>Kol är ett grundämne. Det finns i havet, i luften, i marken och i allt som lever. Kolet rör sig hela tiden runt i ett kretslopp ${P("s. 62")}.</p>
+     <p><b>Det snabba kretsloppet</b> ${P("s. 62–63")}:</p>
+     <ul>
+     <li>Växter och gröna alger tar upp koldioxid ur luften. Med solens energi gör de druvsocker (som innehåller kol). Det kallas fotosyntes ${P("s. 63")}.</li>
+     <li>När ett djur äter en växt hamnar kolet i djuret. När djuret blir uppätet förs en del kol vidare till nästa djur ${P("s. 63")}.</li>
+     <li>När djur och växter andas, eller dör och bryts ner, kommer koldioxid tillbaka till luften ${P("s. 62–63")}.</li>
+     </ul>
+     <p><b>Det långsamma kretsloppet</b> ${P("s. 62–63")}:</p>
+     <ul>
+     <li>Döda växter, alger och djur kan bli till fossila bränslen (kol, olja och naturgas). Det tar miljontals år ${P("s. 63")}.</li>
+     <li>När vi tar upp och eldar dem hamnar kolet i luften i stället för att finnas kvar i marken ${P("s. 62")}.</li>
+     </ul>
+     <p><b>Så påverkas livet:</b> Livet på jorden är anpassat till att kolet rör sig runt i det snabba kretsloppet ${P("s. 62")}. När vi förbränner fossila bränslen släpps koldioxiden ut mycket snabbare än växterna hinner ta upp den ${P("s. 63")}. Då kan naturen hamna i obalans, och det har haft stor påverkan på klimatet ${P("s. 62")}.</p>`},
+  {q:"…beskriva i stora drag hur metall, papper, plast och glas framställs.",
+   a:`<p><b>Metall</b> ${P("s. 65")}:</p>
+     <ul>
+     <li>Bergarter med mycket metall kallas malm. Man spränger loss bitar ur berget.</li>
+     <li>Bitarna krossas, och delarna med mest metall sorteras ut.</li>
+     <li>Malmen smälts och renas från ämnen man inte vill ha. Kvar blir metallen.</li>
+     </ul>
+     <p><b>Papper</b> ${P("s. 67")}:</p>
+     <ul>
+     <li>Trästockar mals ner till små bitar som kallas flis.</li>
+     <li>Fliset kokas med kemikalier till en smet, pappersmassa.</li>
+     <li>Massan bleks, blandas med vatten, pressas och torkas till stora pappersark.</li>
+     <li>När massan torkar hakar fibrerna fast i varandra, så att arket håller ihop.</li>
+     </ul>
+     <p><b>Plast</b> ${P("s. 68")}:</p>
+     <ul>
+     <li>Råolja pumpas upp och raffineras. Den värms så att den kokar, och då kan olika ämnen skiljas åt.</li>
+     <li>Små molekyler från oljan sätts ihop till långa kedjor. Så blir det plast.</li>
+     <li>Till en flaska gör man först små plastkorn. De smälts, formas och blåses upp i en form. När plasten svalnat är flaskan klar.</li>
+     <li>Plast kan också göras av växter. Då heter den bioplast ${P("s. 69")}.</li>
+     </ul>
+     <p><b>Glas</b> ${P("s. 69")}:</p>
+     <ul>
+     <li>Sand och kalk blandas med andra ämnen.</li>
+     <li>Blandningen hettas upp till ungefär 1 500 °C och smälter till en flytande glasmassa.</li>
+     <li>Glasmassan formas till exempel till fönsterglas, flaskor och skålar.</li>
+     </ul>`},
+  {q:"…ge exempel på hur material kan återanvändas och återvinnas.",
+   a:`<p><b>Återanvända (återbruk)</b> betyder att en vara används igen, av någon annan eller på ett nytt sätt ${P("s. 77")}.</p>
+     <ul>
+     <li>En urvuxen tröja kan användas av någon annan. En sliten tröja kan sys om till en väska ${P("s. 72")}.</li>
+     <li>Man kan köpa second hand, göra om gamla saker till något nytt eller skänka vidare ${P("s. 74")}.</li>
+     </ul>
+     <p><b>Återvinna</b> betyder att man gör nya produkter av materialet från gamla saker ${P("s. 77")}.</p>
+     <ul>
+     <li><b>Metall:</b> sorteras med magnet och smälts ner. Gamla kapsyler kan bli nya burkar. Stål och aluminium kan återvinnas hur många gånger som helst ${P("s. 65")}.</li>
+     <li><b>Papper:</b> gamla förpackningar finfördelas och blöts så att fibrerna blir fria. Sedan kan de bli nya förpackningar. Fibrerna brukar återvinnas ungefär 5–7 gånger ${P("s. 67")}.</li>
+     <li><b>Plast:</b> en del plast sorteras, tvättas och smälts om till nya produkter. Annan plast måste lösas upp eller brytas ner med kemiska metoder ${P("s. 68")}.</li>
+     <li><b>Glas:</b> krossas och smälts ner till nya glasföremål, eller blir glasfiber som isolering i hus ${P("s. 69")}.</li>
+     <li><b>Tyg:</b> fibrerna kan ibland bli nytt material, till exempel isolering eller stoppning ${P("s. 72")}.</li>
+     </ul>`},
+  {q:"…ge exempel på hur människors användning av råvaror och material kan påverka miljö, klimat och människor.",
+   a:`<ul>
+     <li><b>Gruvor</b> stör renarnas vandringsvägar, och de tunga maskinerna förändrar naturen. Många människor protesterar mot nya gruvor ${P("s. 71")}.</li>
+     <li><b>Kalhyggen</b> lämnar stora öppna ytor. Det påverkar djur, växter och svampar mycket ${P("s. 71")}.</li>
+     <li><b>Bomullsodlingar</b> kräver väldigt mycket vatten. Sjöar och floder kan förorenas eller torka ut. Det påverkar människor, djur och miljö. Över 90 % av Aralsjön har torkat ut ${P("s. 71")}.</li>
+     <li><b>Bottentrålning</b> river upp havsbotten och förstör livsmiljöer. Mycket fisk dör i onödan, och båtarna kräver mycket bränsle ${P("s. 71")}.</li>
+     <li><b>Olja och naturgas</b> som förbränns flyttar mycket kol från marken till luften. Det påverkar klimatet ${P("s. 62")}.</li>
+     <li><b>Plast i naturen</b> smulas sönder till mikroplaster som påverkar djur och natur ${P("s. 70")}.</li>
+     <li><b>Nickel</b> i till exempel smycken och verktyg kan ge människor allergi ${P("s. 64")}.</li>
+     </ul>`},
+  {q:"…ge exempel på hur produkter kan produceras och designas på ett mer hållbart sätt.",
+   a:`<p><b>Cirkulär design</b> betyder att man tänker på hela produktens livscykel ${P("s. 73")}:</p>
+     <ul>
+     <li>Produkter ska hålla länge och vara lätta att laga.</li>
+     <li>Om något går sönder ska delar kunna bytas ut.</li>
+     <li>När produkten inte går att använda längre ska materialet kunna återvinnas.</li>
+     <li>Energi, vatten och transporter ska användas så effektivt och miljövänligt som möjligt.</li>
+     </ul>
+     <p><b>Andra exempel:</b></p>
+     <ul>
+     <li>Göra bioplast av växter i stället för plast av råolja ${P("s. 69")}.</li>
+     <li>Testa nya material som växer snabbt, som svampmycel och alger ${P("s. 59")}.</li>
+     <li>På Bali görs Ombak-stolen av ungefär 2 000 plastpåsar som plockats ur floder ${P("s. 75")}.</li>
+     </ul>`},
+  {q:"…ge exempel från vardagen på hur människor kan minska sin påverkan på miljön.",
+   a:`<ul>
+     <li>Handla färre saker och använda dem så länge det går ${P("s. 70")}.</li>
+     <li>Ta hand om sina saker och laga det som går sönder ${P("s. 74")}.</li>
+     <li>Dela, hyra eller låna sådant som bara används ibland, till exempel skidor eller verktyg ${P("s. 74")}.</li>
+     <li>Köpa second hand, göra om gamla saker eller skänka vidare ${P("s. 74")}.</li>
+     <li>Sortera förpackningar och annat till återvinning ${P("s. 70")}.</li>
+     <li>Inte slänga skräp i naturen, särskilt inte plast ${P("s. 70")}.</li>
+     </ul>`},
+  {q:"…genomföra systematiska undersökningar och beskriva vad du kommit fram till.",
+   a:`<p>Jag har inte hittat någon förklaring till detta på sidorna i boken eller häftet.</p>
+     ${WEB('Så här kan man göra en undersökning:<ol><li><b>Fråga:</b> Vad vill du ta reda på?</li><li><b>Gissning (hypotes):</b> Vad tror du ska hända, och varför? Alla undersökningar har inte en hypotes.</li><li><b>Planera:</b> Vad behöver du? Ändra bara en sak i taget och håll resten lika.</li><li><b>Undersök</b> och skriv eller rita vad du ser.</li><li><b>Resultat:</b> Vad hände?</li><li><b>Slutsats:</b> Vad har du kommit fram till? Stämde din gissning?</li></ol>',
+       A("https://larportalen.skolverket.se/api/resource/P03WCPLAR167095","Skolverket, Lärportalen: systematiska undersökningar") + ", " + A("https://larportalen.skolverket.se/api/resource/P03WCPLAR165662","Skolverket, Lärportalen") + ", " + A("https://bioresurs.uu.se/wp-content/uploads/2022/01/Naturvetenskapligt-arbetssatt_.pdf","Bioresurs: Naturvetenskapligt arbetssätt"))}`}
+ ]},
+ {title:"Råvaror (häftet s. 22)", items:[
+  {q:"1. Alla råvaror kommer från början från …",
+   a:`<p><b>naturen</b> ${P("s. 58")}.</p>`},
+  {q:"2. Vilka förnybara råvaror behövs för att göra fibrer till kläder? Ge två exempel.",
+   a:`<p><b>Bomull</b> (från bomullsplantan) och <b>ull</b> (från får) ${P("s. 58")}. Lin går också bra ${P("s. 59–60")}.</p>`},
+  {q:"3. Vilken råvara används för att tillverka polyester som finns i många textilier? Ringa in: sand, bambu, olja, silke.",
+   a:`<p><b>Olja</b> ${P("s. 59")}.</p>`},
+  {q:"4. Vilken råvara har använts för att tillverka produkterna på bilderna? Vilket material är produkterna gjorda av? (trolldocka, gryta, tops, fönster)",
+   a:`<ul>
+     <li><b>Trolldockan:</b> råvara råolja, material plast ${P("s. 58")}.</li>
+     <li><b>Grytan:</b> råvara järnmalm (malm), material metall ${P("s. 58")}.</li>
+     <li><b>Topsen:</b> råvara bomull, material bomull (fibrer) ${P("s. 58")}.</li>
+     <li><b>Fönstret:</b> råvara sand och kalk, material glas ${P("s. 58, 69")}.</li>
+     </ul>
+     ${OWN("Vad sakerna på bilderna är gjorda av syns inte säkert. Topsens pinne kan vara av papper (råvara trä) eller plast (råvara olja). Fönstrets ram kan vara av trä.")}`},
+  {q:"6 a) Titta på lappen på något klädesplagg du har på dig. Vilket eller vilka material är plagget tillverkat av?",
+   a:`${OWN("Svaret beror på ditt plagg. Läs på lappen. Exempel: en T-shirt av bomull. Andra vanliga material är polyester, ull och lin.")}`},
+  {q:"6 b) Vilken är råvaran?",
+   a:`<p>Bomull kommer från bomullsplantan och ull från får ${P("s. 58")}. Polyester och nylon görs av råolja ${P("s. 59")}. Linne görs av linplantan ${P("s. 60")}.</p>
+     ${OWN("Välj den råvara som passar materialet på din lapp.")}`},
+  {q:"7. Ge exempel på vad människor kunde göra när de började använda metaller, som de inte kunde göra tidigare.",
+   a:`<ul>
+     <li>Tillverka helt nya redskap och verktyg ${P("s. 59")}.</li>
+     <li>Bygga järnvägar, broar och så småningom maskiner till stora industrier ${P("s. 59")}.</li>
+     <li>Forma smycken genom att hamra på små metallklumpar ${P("s. 64")}.</li>
+     </ul>`}
+ ]},
+ {title:"Förnybara och icke-förnybara råvaror (häftet s. 23)", items:[
+  {q:"2. Är råvaran förnybar eller icke-förnybar råvara? (havre, aluminium, koppar, raps, grus, kol, hampa)",
+   a:`<ul>
+     <li><b>Förnybara:</b> havre, raps och hampa. De är växter ${P("s. 60")}.</li>
+     <li><b>Icke-förnybara:</b> aluminium, koppar, grus och kol. Metaller, sten, sand och kol är icke-förnybara ${P("s. 61")}.</li>
+     </ul>`},
+  {q:"3. Icke-förnybara råvaror används till många olika saker. Ge exempel på vad de här råvarorna används till: a) sand b) sten c) stenkol d) naturgas",
+   a:`<ul>
+     <li><b>a) Sand:</b> glas, betong och asfalt ${P("s. 58")}.</li>
+     <li><b>b) Sten:</b> betong och asfalt ${P("s. 58")}. Förr gjorde man redskap och vapen av sten ${P("s. 59")}.</li>
+     <li><b>c) Stenkol:</b> el, värme och bränsle ${P("s. 61")}.</li>
+     <li><b>d) Naturgas:</b> el, värme och bränsle ${P("s. 61")}.</li>
+     </ul>`},
+  {q:"4. Se dig runt om i rummet. Välj tre föremål och rita av dem i rutorna. Skriv ner vilket eller vilka råvaror som har använts för att tillverka dessa. Kryssa i om råvaran är förnybar.",
+   a:`${OWN("Välj tre saker i ditt rum. Här är tre exempel.")}
+     <ul>
+     <li><b>Bok:</b> trä, förnybar ${P("s. 60, 67")}.</li>
+     <li><b>Fönster:</b> sand och kalk till glaset, icke-förnybara ${P("s. 61, 69")}.</li>
+     <li><b>Leksak av plast:</b> råolja, inte förnybar ${P("s. 58, 61")}.</li>
+     </ul>`}
+ ]},
+ {title:"Kolets kretslopp (häftet s. 24)", items:[
+  {q:"1. Beskriv skillnaden mellan kolets snabba och långsamma kretslopp. Ta hjälp av bilden.",
+   a:`<ul>
+     <li><b>Snabba:</b> hör ihop med förnybara råvaror. Växter tar upp koldioxid ur luften när de växer. När växter och djur andas eller bryts ner kommer koldioxiden tillbaka till luften ${P("s. 62")}.</li>
+     <li><b>Långsamma:</b> råolja, stenkol och naturgas har funnits i marken i miljontals år och innehåller mycket kol. När vi eldar dem hamnar kolet i luften. Det tar mycket lång tid innan kolet kan bli olja, kol eller gas igen ${P("s. 62")}.</li>
+     </ul>`},
+  {q:"2. Vad händer med det lagrade kolet i en växt när den dör och bryts ner?",
+   a:`<p>En del av kolet kommer tillbaka till luften som koldioxid ${P("s. 63")}. Döda växter kan också bli till fossila bränslen i marken. Det tar miljontals år ${P("s. 63")}.</p>`},
+  {q:"3. Stämmer det att både kolets snabba och långsamma kretslopp är en naturlig del av livet på jorden? Varför eller varför inte?",
+   a:`<p>Livet på jorden är anpassat till att kolet rör sig i det snabba kretsloppet ${P("s. 62")}. Döda växter och djur blir med tiden fossila bränslen ${P("s. 63")}. Men när människor eldar fossila bränslen släpps kolet ut mycket snabbare än växterna hinner ta upp det ${P("s. 63")}.</p>
+     ${OWN("Ja, båda kretsloppen finns naturligt. Det som inte är naturligt är att människor tar upp och eldar kolet, så att det långsamma kretsloppet går mycket fortare.")}`}
+ ]},
+ {title:"Metaller (häftet s. 25)", items:[
+  {q:"1. Dra streck mellan rätt begrepp och förklaring: malm, ädelmetall, legering.",
+   a:`<ul>
+     <li><b>Malm:</b> en bergart som innehåller mycket metall ${P("s. 65")}.</li>
+     <li><b>Ädelmetall:</b> metall som inte reagerar så lätt med andra ämnen ${P("s. 64")}.</li>
+     <li><b>Legering:</b> metaller som smälts ner och blandats med andra ämnen ${P("s. 65")}.</li>
+     </ul>`},
+  {q:"2. Ädelmetaller går att hitta i ren form i naturen. Vilka av metallerna nedan är ädelmetaller? Ringa in dem: aluminium, guld, bly, silver, järn, koppar.",
+   a:`<p><b>Guld, silver och koppar</b> ${P("s. 64")}.</p>`},
+  {q:"3. Varför används legeringar?",
+   a:`<p>För att förbättra metallens egenskaper. En legering kan göra materialet starkare, hårdare eller bättre på att stå emot rost ${P("s. 65")}.</p>`},
+  {q:"4. Vilka legeringar bildas när följande ämnen blandas? koppar + tenn, koppar + zink, järn + kol",
+   a:`<ul>
+     <li>koppar + tenn = <b>brons</b> ${P("s. 65")}</li>
+     <li>koppar + zink = <b>mässing</b> ${P("s. 65")}</li>
+     <li>järn + kol = <b>stål</b> ${P("s. 65")}</li>
+     </ul>`},
+  {q:"5. Skriv klart meningarna. Järn upptäcktes för mer än 2 000 år sedan och förändrade människors sätt att leva. Stål är en ___ som består av ___ blandat med en liten mängd ___. Det används i till exempel ___.",
+   a:`<p>Stål är en <b>legering</b> som består av <b>järn</b> blandat med en liten mängd <b>kol</b>. Det används i till exempel <b>tåg</b>, järnvägar, bussar, broar och skyskrapor ${P("s. 65")}.</p>`}
+ ]},
+ {title:"Trä (häftet s. 26)", items:[
+  {q:"1. Ge exempel på egenskaper hos trä.",
+   a:`<ul><li>Hållbart</li><li>Brännbart</li><li>Flyter på vatten</li><li>Går att såga, tälja och böja</li></ul><p>${P("s. 66")}</p>`},
+  {q:"2. Vad använder människan trä till? Ge några exempel.",
+   a:`<p>Möbler, hus, papper och bränsle ${P("s. 60")}. Brädor, plank, kartong och engångsprodukter ${P("s. 66")}.</p>`},
+  {q:"5. Hur kan djur, växter och miljön påverkas när ett stort skogsområde avverkas samtidigt?",
+   a:`<p>Kalhyggen lämnar stora öppna ytor. Det har stor påverkan på djur, växter och svampar på platsen ${P("s. 71")}.</p>
+     ${OWN("Djur kan förlora sina bon och sin mat och måste flytta. Växter som vill ha skugga kan få svårt att klara sig.")}`}
+ ]},
+ {title:"Olja, sand och avfall (häftet s. 27)", items:[
+  {q:"1. Ge exempel på egenskaper hos plast och glas.",
+   a:`<p><b>Plast</b> ${P("s. 68")}: vattentät, tålig mot smällar, lätt att ge olika former och kan göras både hård och mjuk.</p>
+     <p><b>Glas</b> ${P("s. 69")}: genomskinligt, vattentätt, lufttätt och reagerar inte så lätt med andra ämnen.</p>`},
+  {q:"2. Vilka råvaror behövs för att tillverka glas?",
+   a:`<p><b>Sand och kalk</b> ${P("s. 69")}.</p>`},
+  {q:"3. Vad är skillnaden mellan plast av råolja och bioplast?",
+   a:`<p>Bioplast görs av råvaror från växter, till exempel sockerbetor, raps, potatis och majs. De är förnybara. Annan plast görs av råolja. Bioplast fungerar på samma sätt. Vissa bioplaster kan brytas ner i en kompost, men de flesta måste återvinnas ${P("s. 69")}.</p>`},
+  {q:"5. Varför är det viktigt att inte slänga plast i naturen?",
+   a:`<ul>
+     <li>Plast bryts inte ner som andra material. Den smulas sönder till pyttesmå bitar, mikroplaster ${P("s. 70")}.</li>
+     <li>Mikroplaster sprids nästan överallt, är svåra att ta hand om och påverkar djur och natur ${P("s. 70")}.</li>
+     <li>Det är dessutom olagligt att slänga skräp i naturen. Ett godispapper kan ge 800 kronor i böter ${P("s. 70")}.</li>
+     </ul>`},
+  {q:"6. Varför slänger så många människor skräp i naturen, tror du?",
+   a:`${OWN("Till exempel för att de är lata, har bråttom, inte hittar någon soptunna eller inte vet hur skräpet skadar naturen.")}`}
+ ]},
+ {title:"Hållbar design (häftet s. 28–30)", items:[
+  {q:"1. Fyll i de ord som saknas om begreppet hållbar utveckling. Hållbarhet innebär att ta hänsyn till flera olika delar. Det ska fungera för ___, för ___ och vara ___ för alla människor.",
+   a:`<p>Det ska fungera för <b>miljön</b>, fungera <b>ekonomiskt</b> (för ekonomin) och vara <b>rättvist</b> för alla människor ${P("s. 74")}.</p>`},
+  {q:"2. Vilket begrepp passar beskrivningarna? Välj mellan energiåtervinning, återvinning och deponi. a) När man gör nya produkter av material från gamla saker. b) En plats där avfall läggs och förvaras. c) När avfall bränns och energin tas till vara som värme eller el.",
+   a:`<ul><li>a) <b>återvinning</b> ${P("s. 77")}</li><li>b) <b>deponi</b> ${P("s. 70, 77")}</li><li>c) <b>energiåtervinning</b> ${P("s. 77")}</li></ul>`},
+  {q:"3. Ge två exempel på hur man kan skydda sina saker så att de håller längre.",
+   a:`<p>Sköta om sakerna och laga dem när de går sönder ${P("s. 74")}.</p>
+     ${OWN("Till exempel ha skal på mobilen, tvätta kläder rätt och ställa in cykeln när det är dåligt väder.")}`},
+  {q:"4. Öva så att du kan förklara en tröjas livscykel. Ta hjälp av bilderna på s. 72 i elevboken. Skriv ner stödord här.",
+   a:`<ol>
+     <li><b>Råvara</b> från naturen: råolja, ull, bomull eller bambu.</li>
+     <li><b>Utvinning:</b> råvaran blir till fibrer.</li>
+     <li><b>Transport</b> till en tillverkare.</li>
+     <li><b>Tråd och tyg:</b> fibrerna spinns, tråden vävs eller stickas.</li>
+     <li><b>Beredning:</b> tyget färgas och behandlas.</li>
+     <li><b>Sömnad:</b> tyget sys till en tröja.</li>
+     <li><b>Transport</b> till butik eller lager.</li>
+     <li><b>Försäljning:</b> någon köper tröjan.</li>
+     <li><b>Användning.</b></li>
+     <li><b>Återbruk:</b> någon annan använder den, eller så sys den om.</li>
+     <li><b>Slutet:</b> textilinsamling, återvinning eller förbränning som ger värme eller el.</li>
+     </ol><p>${P("s. 72")}</p>`},
+  {q:"5. Idag tillverkas många produkter för att användas en kort tid och sedan slängas. Varför är det inte hållbart i längden?",
+   a:`<p>Alla steg när nya produkter tillverkas påverkar naturen och leder till stora mängder avfall. Dessutom kan vissa råvaror ta slut ${P("s. 73")}.</p>`},
+  {q:"6. Handlar du eller någon i din familj några varor på second hand? Varför eller varför inte?",
+   a:`${OWN("Svara om din egen familj. Exempel: Ja, för det är billigare och bra för miljön.")}<p>Second hand sparar råvaror och minskar mängden avfall ${P("s. 74")}.</p>`},
+  {q:"7. Bomullströja: Vad händer när den inte används längre?",
+   a:`<p>Den kan användas av någon annan eller sys om, till exempel till en väska. Är den utsliten lämnas den till textilinsamling. Då kan fibrerna återvinnas, eller så bränns den och ger värme eller el ${P("s. 72")}.</p>`},
+  {q:"7. Bomullströja: Förslag till mer hållbar design.",
+   a:`<p>Gör den så att den håller länge och är lätt att laga, och så att materialet kan återvinnas ${P("s. 73")}.</p>
+     ${OWN("Till exempel starkt tyg, starka sömmar och bara bomull, så att den blir lättare att återvinna.")}`},
+  {q:"7. Plastmöbel: Vad händer när den inte används längre?",
+   a:`<p>Den kan användas av någon annan ${P("s. 74")}. Plast kan återvinnas ${P("s. 68")}. Annars kan avfall brännas så att energin tas till vara, eller hamna på deponi ${P("s. 70")}.</p>`},
+  {q:"7. Plastmöbel: Förslag till mer hållbar design.",
+   a:`<p>Gör den så att den håller länge, så att trasiga delar kan bytas och materialet återvinnas ${P("s. 73")}. Den kan göras av insamlad plast, som Ombak-stolen ${P("s. 75")}, eller av bioplast ${P("s. 69")}.</p>`},
+  {q:"7. Mobiltelefon: Vad händer när den inte används längre?",
+   a:`<p>Den kan användas av någon annan, och sådant som inte används mer kan sorteras till återvinning ${P("s. 70, 74")}.</p>
+     ${OWN("Många gamla mobiler blir liggande i en låda. De ska lämnas som elavfall, inte i soppåsen.")}`},
+  {q:"7. Mobiltelefon: Förslag till mer hållbar design.",
+   a:`<p>Gör den så att den håller länge, är lätt att laga, har delar som kan bytas och material som kan återvinnas ${P("s. 73")}.</p>
+     ${OWN("Till exempel ett batteri och en skärm som är lätta att byta, och ett tåligt skal.")}`},
+  {q:"8. Idag tillverkas och säljs det mycket billiga kläder (så kallad fast fashion) och andra lågprisvaror runt om i världen. Det innebär att det måste tillverkas nya produkter hela tiden vilket kräver mycket råvaror och energi. Varför väljer många människor lågprisvaror trots det, tror du?",
+   a:`<p>Fast fashion är kläder som görs billigt och i stora mängder för att följa det senaste modet ${P("s. 73")}.</p>
+     ${OWN("Många väljer dem för att de är billiga, lätta att få tag på och moderna. Alla har inte råd med dyrare saker, och en del vet inte hur det påverkar miljön.")}`},
+  {q:"9. Den största delen av världens råolja används för att tillverka bränslen som bensin, diesel och flygbränsle. Fyra elever diskuterar om världen snabbt kan sluta använda olja. Vad handlar varje elevs argument om (ekonomi, teknik, miljö, regler m.m.)? Elev 1: Om förnybar energi var billigare och olja dyrare skulle fler välja förnybar energi.",
+   a:`${OWN("<b>Ekonomi.</b> Det handlar om vad energin kostar.")}`},
+  {q:"9. Elev 2: Vi behöver olja till flyg, traktorer och fabriker. Mycket i samhället fungerar tack vare olja.",
+   a:`${OWN("<b>Teknik</b> (och samhälle). Maskinerna och mycket annat behöver olja för att fungera.")}`},
+  {q:"9. Elev 3: Företag och länder tjänar mycket pengar på olja och vill fortsätta sälja den.",
+   a:`${OWN("<b>Ekonomi.</b> Det handlar om att tjäna pengar.")}`},
+  {q:"9. Elev 4: Så länge olja som bränsle är lagligt, kommer det att användas. Vi måste förbjuda det för klimatets skull.",
+   a:`${OWN("<b>Regler</b> (lagar) och <b>miljö</b> (klimat).")}`},
+  {q:"Ta ställning a) Finns det något som du eller någon i din familj äger själv, men som ni lika gärna skulle kunna äga tillsammans med andra eller låna? Nämn en fördel med att äga tillsammans med andra eller låna.",
+   a:`<p>Sådant som bara används ibland, till exempel trädgårdsredskap, skidor eller verktyg, kan man dela, hyra eller låna ${P("s. 74")}.</p>
+     ${OWN("Exempel: en borrmaskin. En fördel är att det inte behöver tillverkas lika många, så man sparar råvaror och pengar.")}`},
+  {q:"Ta ställning b) Nämn en nackdel med att äga tillsammans med andra eller låna.",
+   a:`${OWN("Saken kan vara upptagen när du behöver den, eller vara trasig när du får den.")}`},
+  {q:"Ta ställning c) Vilket område handlar fördelen respektive nackdelen om? (miljö eller människors hälsa, energi, ekonomi, annat)",
+   a:`${OWN("Fördelen handlar om <b>miljö</b> och <b>ekonomi</b>. Nackdelen handlar om <b>annat</b> (att det är krångligare).")}`},
+  {q:"Ta ställning d) Vilken av de fördelar och nackdelar du nämnt tycker du själv är viktigast? Förklara varför du tycker så.",
+   a:`${OWN("Säg vad du själv tycker. Exempel: Fördelen för miljön är viktigast, för om vi delar på saker går det åt färre råvaror och blir mindre avfall.")}`}
+ ]}
+];
+
+// [ord, förklaring ur elevbokens begreppslista, sida]
+const TERMS = [
+ ["Råvara","Något som kommer från naturen och som vi använder för att göra material och produkter.",76],
+ ["Förnybar råvara","Råvara som hinner återskapas inom människors livstid. Till exempel trä och växter.",76],
+ ["Icke-förnybar råvara","Råvara som kan ta slut. Till exempel råolja och metaller.",76],
+ ["Material","Det som något är gjort av. Till exempel plast, glas och stål.",76],
+ ["Produkt","En tillverkad vara som vi kan använda. Till exempel en stol, en mobil eller ett paket mjöl.",76],
+ ["Kolets kretslopp","Hur kol rör sig runt mellan luft, hav, mark, växter och djur. Kan röra sig runt snabbt eller långsamt.",76],
+ ["Ädelmetall","En metall som sällan reagerar med andra ämnen. Exempel på ädelmetaller är guld och silver.",76],
+ ["Malm","Bergart som innehåller så mycket metall att det är värt att bryta den.",76],
+ ["Legering","En blandning av en metall och ett annat ämne. Till exempel brons, mässing och stål.",77],
+ ["Återbruk","När en vara används igen, av någon annan, eller på ett nytt sätt.",77],
+ ["Återvinning","När man gör nya produkter av materialet från gamla saker.",77],
+ ["Energiåtervinning","När man bränner avfall och tar vara på energin som värme eller el.",77],
+ ["Deponi","En plats där avfall förvaras (soptipp).",77],
+ ["Linjär design","När produkter tillverkas för att användas under en tid och sedan slängas.",77],
+ ["Cirkulär design","När produkter utformas så att de håller länge, går att laga och materialet kan återvinnas om och om igen.",77],
+ ["Hållbar utveckling","Att vi använder resurser på ett sätt som gör att även framtida människor kan leva bra, utan att naturen förstörs.",77]
+];
+
+const content = document.getElementById('content');
+
+function el(html){ const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstChild; }
+
+function render(shuffled){
+  content.innerHTML = '';
+  DATA.forEach(sec => {
+    const h = el('<h2></h2>'); h.textContent = sec.title; content.appendChild(h);
+    const items = sec.items.slice();
+    if (shuffled) items.sort(() => Math.random() - 0.5);
+    items.forEach(it => {
+      const d = el('<details><summary><span class="q"></span></summary><div class="ans"></div></details>');
+      d.querySelector('.q').textContent = it.q;
+      d.querySelector('.ans').innerHTML = it.a;
+      content.appendChild(d);
+    });
+  });
+  const h = el('<h2></h2>'); h.textContent = 'Begreppslistan (boken s. 76–77)'; content.appendChild(h);
+  const grid = el('<div class="terms"></div>');
+  const terms = TERMS.slice();
+  if (shuffled) terms.sort(() => Math.random() - 0.5);
+  terms.forEach(([t,m,p]) => {
+    const d = el('<details><summary><span class="q"></span></summary><div class="ans"></div></details>');
+    d.querySelector('.q').textContent = t;
+    d.querySelector('.ans').innerHTML = '<p></p><span class="pg"></span>';
+    d.querySelector('.ans p').textContent = m;
+    d.querySelector('.pg').textContent = '(s. ' + p + ')';
+    grid.appendChild(d);
+  });
+  content.appendChild(grid);
+  updateCount();
+}
+
+function all(){ return Array.from(document.querySelectorAll('#content details')); }
+function updateCount(){
+  const a = all();
+  document.getElementById('count').textContent = a.filter(d=>d.open).length + ' av ' + a.length + ' öppna';
+}
+document.getElementById('openAll').onclick  = () => { all().forEach(d=>d.open=true);  updateCount(); };
+document.getElementById('closeAll').onclick = () => { all().forEach(d=>d.open=false); updateCount(); };
+document.getElementById('shuffle').onclick  = () => render(true);
+content.addEventListener('toggle', updateCount, true);
+render(false);
+</script>
+</body>
+</html>
