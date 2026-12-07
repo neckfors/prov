@@ -12,6 +12,10 @@ Sidan finns på https://neckfors.github.io/prov/
 
 Apparna kan också laddas ner från startsidan. Öppna APK-filen på telefonen eller plattan och tillåt installationen. Apparna fungerar utan internet.
 
+## Nytt format (under test)
+
+På [visa/](https://neckfors.github.io/prov/visa/) visas Vikingatiden och Mat, motion och människa med en gemensam sida. Proven ligger som ren text i `prov-data/`, se [FORMAT.md](FORMAT.md).
+
 ## Lägga till ett nytt prov
 
 1. Skapa en mapp, till exempel `geografi/`, med en `index.html`.
